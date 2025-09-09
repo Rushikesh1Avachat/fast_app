@@ -1,25 +1,57 @@
+import { SplashScreen, Stack } from "expo-router";
+import { useFonts } from "expo-font";
+import { useEffect } from "react";
+import { Platform } from "react-native";
 
-import {SplashScreen, Stack} from "expo-router";
-import './globals.css';
-import { useFonts } from 'expo-font';
-import { useEffect} from "react";
+import "./globals.css";
+import * as Sentry from "@sentry/react-native";
+import useAuthStore from "@/store/auth.store";
 
+// tell Expo you want to hide splash manually
+SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+Sentry.init({
+    dsn: "https://94edd17ee98a307f2d85d750574c454a@o4506876178464768.ingest.us.sentry.io/4509588544094208",
+    sendDefaultPii: true,
+    replaysSessionSampleRate: 1,
+    replaysOnErrorSampleRate: 1,
+    integrations: [Sentry.mobileReplayIntegration(), Sentry.feedbackIntegration()],
+});
+
+export default Sentry.wrap(function RootLayout() {
+    const { isLoading, fetchAuthenticatedUser } = useAuthStore();
+
     const [fontsLoaded, error] = useFonts({
-        "QuickSand-Bold": require('../assets/fonts/Quicksand-Bold.ttf'),
-        "QuickSand-Medium": require('../assets/fonts/Quicksand-Medium.ttf'),
-        "QuickSand-Regular": require('../assets/fonts/Quicksand-Regular.ttf'),
-        "QuickSand-SemiBold": require('../assets/fonts/Quicksand-SemiBold.ttf'),
-        "QuickSand-Light": require('../assets/fonts/Quicksand-Light.ttf'),
+        "QuickSand-Bold": require("../assets/fonts/Quicksand-Bold.ttf"),
+        "QuickSand-Medium": require("../assets/fonts/Quicksand-Medium.ttf"),
+        "QuickSand-Regular": require("../assets/fonts/Quicksand-Regular.ttf"),
+        "QuickSand-SemiBold": require("../assets/fonts/Quicksand-SemiBold.ttf"),
+        "QuickSand-Light": require("../assets/fonts/Quicksand-Light.ttf"),
     });
+
     useEffect(() => {
-        if(error) throw error;
-        if(fontsLoaded) SplashScreen.hideAsync();
-    }, [fontsLoaded, error]);
+        if (error) throw error;
+        if (fontsLoaded && !isLoading) {
+            (async () => {
+                try {
+                    await SplashScreen.hideAsync();
+                } catch (e) {
+                    console.warn("SplashScreen.hideAsync failed:", e);
+                }
+            })();
+        }
+    }, [fontsLoaded, error, isLoading]);
 
-    return <Stack screenOptions={{ headerShown: false }}/>
+    useEffect(() => {
+        fetchAuthenticatedUser();
+    }, []);
 
+    if (!fontsLoaded || isLoading) return null;
+
+    return <Stack screenOptions={{ headerShown: false }} />;
+});
+
+// showFeedbackWidget only works on web
+if (Platform.OS === "web") {
+    Sentry.showFeedbackWidget();
 }
-
-

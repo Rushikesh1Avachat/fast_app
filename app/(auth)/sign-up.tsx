@@ -3,6 +3,7 @@ import {Link, router} from "expo-router";
 import CustomInput from "@/components/CustomInput";
 import CustomButton from "@/components/CustomButton";
 import {useState} from "react";
+import {createUser} from "@/lib/appwrite";
 
 const SignUp = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,7 +17,7 @@ const SignUp = () => {
         setIsSubmitting(true)
 
         try {
-            // await createUser({ email,  password,  name });
+            await createUser({ email,  password,  name });
 
             router.replace('/');
         } catch(error: any) {
@@ -25,6 +26,7 @@ const SignUp = () => {
             setIsSubmitting(false);
         }
     }
+
     return (
         <View className="gap-10 bg-white rounded-lg p-5 mt-5">
             <CustomInput
@@ -65,4 +67,7 @@ const SignUp = () => {
         </View>
     )
 }
+
 export default SignUp
+
+
